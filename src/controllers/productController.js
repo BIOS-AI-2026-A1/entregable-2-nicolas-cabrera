@@ -28,12 +28,12 @@ export const getProductById = async (req, res) => {
 
 // POST /api/products
 export const createProduct = async (req, res) => {
-  const { name, price, image, category } = req.body
-  if (!name || price === undefined || !image || !category) {
+  const { name, description, price, image, category, stock } = req.body
+  if (!name || !name.trim() || price === undefined || !image || !category) {
     return res.status(400).json({ message: 'Faltan campos requeridos: name, price, image, category' })
   }
   try {
-    const newProduct = await Product.create(req.body)
+    const newProduct = await Product.create({ name, description, price, image, category, stock })
     res.status(201).json(newProduct)
   } catch (error) {
     res.status(400).json({ message: 'Error al crear el producto', error: error.message })

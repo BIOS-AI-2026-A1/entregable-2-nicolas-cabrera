@@ -1,0 +1,26 @@
+{
+  "name": "tienda-pc-server",
+  "version": "1.0.0",
+  "description": "API REST de la tienda de componentes de PC (Express + MongoDB)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "express",
+    "mongodb",
+    "mongoose",
+    "ecommerce",
+    "pc-parts"
+  ],
+  "author": "Nicolas Cabrera",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.1"
+  }
+}

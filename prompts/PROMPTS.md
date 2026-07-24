@@ -1,342 +1,254 @@
-# Plantillas de Prompt — Nicolas Cabre Portfolio
+# Plantillas de Prompt — Tienda de PC
 
-Stack: React JS · Tailwind CSS · Node.js · Express.js · MongoDB + Mongoose
+Colección de prompts reutilizables para trabajar en este proyecto con un asistente
+de IA (Claude Code). Cada plantilla tiene: **nombre**, **cuándo usarla**, el
+**prompt** con variables entre `{llaves}`, y un **ejemplo real completado**.
+
+> Convención: reemplazá cada `{variable}` por su valor antes de enviar el prompt.
 
 ---
 
-## PT-01 — React Component Scaffold
+## PT-01 · React Component Scaffold
 
-**Cuándo usar:** Cuando necesito generar un nuevo componente funcional de React
-con props documentadas, estado local si aplica, y estilos Tailwind alineados
-con la estética dark/cyberpunk del proyecto.
+**Cuándo usarla:** para generar un componente funcional de React con props y
+estilos Tailwind, siguiendo las convenciones del proyecto (componentes en
+`client/src/components`, PascalCase, export default).
 
-**Template:**
-
+**Prompt:**
 ```
-Generá un componente React funcional llamado {ComponentName}.
+Creá un componente funcional de React llamado {NombreComponente} en
+client/src/components/{NombreComponente}.jsx.
 
-Requisitos:
-- Props requeridas: {prop1: tipo, prop2: tipo, ...}
-- Props opcionales: {optionalProp: tipo = defaultValue}
-- Estado local que necesita: {descripción del estado o "ninguno"}
-- Comportamiento: {qué hace el componente, qué eventos maneja}
-- Estética: dark mode, paleta cyberpunk (fondos oscuros #0a0a0f, texto verde/cyan,
-  bordes con glow). Usá clases Tailwind.
-- Exportar como default.
+Props: {lista de props con tipo}.
+Comportamiento: {qué muestra / qué hace}.
+Estilos: Tailwind CSS, {indicaciones de layout/estética}.
 
-No uses TypeScript. No agregues dependencias externas.
+Requisitos: export default, sin dependencias nuevas salvo que lo justifiques,
+JSX accesible (alt en imágenes, botones con type). No agregues lógica de estado
+si no se pide.
 ```
 
 **Ejemplo completado:**
-
 ```
-Generá un componente React funcional llamado ProductCard.
+Creá un componente funcional de React llamado ProductCard en
+client/src/components/ProductCard.jsx.
 
-Requisitos:
-- Props requeridas: { product: object } donde product tiene { _id, name, price, image, category }
-- Props opcionales: { onAddToCart: function = null }
-- Estado local que necesita: isHovered (boolean) para aplicar efecto glow al hacer hover
-- Comportamiento: muestra la imagen, nombre y precio del producto. Si onAddToCart existe,
-  muestra un botón "Agregar al carrito" que lo invoca con product._id como argumento.
-- Estética: dark mode, fondo card bg-gray-900 border border-green-500/30, texto principal
-  text-green-400, precio text-cyan-400, botón con hover:shadow-[0_0_10px_#00ff88].
-  Usá clases Tailwind.
-- Exportar como default.
+Props: product (objeto con name, brand, category, price, image, specs).
+Comportamiento: muestra la imagen del producto, un badge con la categoría, la
+marca, el nombre, hasta 3 specs como chips, el precio formateado y un botón
+"Agregar al carrito" (sin lógica de carrito todavía).
+Estilos: Tailwind CSS, tarjeta con borde redondeado, sombra al hover, imagen
+arriba y contenido debajo en columna.
 
-No uses TypeScript. No agregues dependencias externas.
+Requisitos: export default, sin dependencias nuevas, alt en la imagen, botón con
+type="button".
 ```
 
 ---
 
-## PT-02 — Express + MongoDB CRUD Endpoint
+## PT-02 · Express + MongoDB CRUD Endpoint
 
-**Cuándo usar:** Cuando necesito scaffoldear un recurso nuevo completo en la API:
-modelo Mongoose + controller con manejo de errores + rutas Express.
+**Cuándo usarla:** para scaffoldear un recurso completo de la API (modelo Mongoose
++ controller + rutas) siguiendo la estructura `server/src/{models,controllers,routes}`.
 
-**Template:**
-
+**Prompt:**
 ```
-Generá el código completo para un recurso llamado {ResourceName} en una API
-Express + MongoDB.
+Generá un recurso CRUD para la API (Express + Mongoose) llamado {Recurso}.
 
-Necesito:
-1. Modelo Mongoose en src/models/{ResourceName}.js con estos campos:
-   {field1: tipo y validaciones, field2: tipo y validaciones, ...}
-   Timestamps: {sí/no}
+Campos del modelo: {campo: tipo (validaciones)} …
+Operaciones: {GET all, GET by id, POST, PUT, DELETE — indicá cuáles}.
 
-2. Controller en src/controllers/{resourceName}Controller.js con estas operaciones:
-   {GET all / GET by id / POST / PUT / DELETE — indicar cuáles}
-   - Manejo de errores con try/catch en cada función
-   - Respuestas JSON con status codes correctos (200, 201, 400, 404, 500)
-   - Validar que los campos requeridos existan antes de crear/actualizar
-
-3. Rutas en src/routes/{resourceName}Routes.js
-   - Usar express.Router()
-   - Exportar el router
-
-4. Instrucción para registrar las rutas en server.js:
-   app.use('/api/{resourceNamePlural}', {resourceName}Routes)
-
-Stack: Node.js, Express.js, Mongoose. Sin TypeScript. Sin librerías de validación externas.
+Seguí las convenciones del proyecto (ver CLAUDE.md):
+- Modelo en server/src/models/{Recurso}.js (PascalCase, timestamps).
+- Controller en server/src/controllers/{recurso}Controller.js con try/catch por
+  handler, validación de inputs, validación de ObjectId, códigos HTTP correctos
+  (200/201/400/404/500) y sin console.log de debug.
+- Rutas en server/src/routes/{recurso}Routes.js con express.Router().
+- Indicá la línea para montar las rutas en server.js.
 ```
 
 **Ejemplo completado:**
-
 ```
-Generá el código completo para un recurso llamado Product en una API Express + MongoDB.
+Generá un recurso CRUD para la API (Express + Mongoose) llamado Product.
 
-Necesito:
-1. Modelo Mongoose en src/models/Product.js con estos campos:
-   - name: String, requerido, trim
-   - description: String, requerido
-   - price: Number, requerido, min: 0
-   - image: String, requerido (URL)
-   - category: String, requerido, enum: ['electronics', 'clothing', 'books', 'other']
-   - stock: Number, default: 0, min: 0
-   Timestamps: sí
+Campos del modelo:
+- name: String (required, trim)
+- brand: String (required, trim)
+- category: String (required, enum: cpu|gpu|ram|motherboard|psu|case|storage|cooling|peripheral)
+- price: Number (required, min 0)
+- stock: Number (default 0, min 0)
+- image: String
+- description: String
+- specs: Mixed (atributos por categoría)
+Operaciones: GET all, GET by id, POST, PUT, DELETE.
 
-2. Controller en src/controllers/productController.js con estas operaciones:
-   GET all / GET by id / POST / PUT / DELETE
-   - Manejo de errores con try/catch en cada función
-   - Respuestas JSON con status codes correctos
-   - Validar que name, price, image y category existan antes de crear
-
-3. Rutas en src/routes/productRoutes.js con express.Router()
-
-4. Instrucción para registrar: app.use('/api/products', productRoutes)
-
-Stack: Node.js, Express.js, Mongoose. Sin TypeScript. Sin librerías de validación externas.
+Seguí las convenciones del proyecto (CLAUDE.md): modelo Product.js, controller
+productController.js con try/catch, validación de name/price/ObjectId y códigos
+HTTP correctos, rutas productRoutes.js, y montarlas en server.js como
+app.use('/api/products', productRoutes).
 ```
 
 ---
 
-## PT-03 — Bug Triage & Fix
+## PT-03 · Product Schema Designer
 
-**Cuándo usar:** Cuando tengo un error en la consola, un stack trace, o un
-comportamiento inesperado y necesito diagnosticar la causa raíz y un fix concreto.
+**Cuándo usarla:** cuando querés diseñar el `specs` (atributos específicos) de una
+**categoría** nueva de componente antes de cargar productos, aprovechando el modelo
+de documento flexible (ver el ADR 0001).
 
-**Template:**
-
+**Prompt:**
 ```
-Tengo un bug en mi proyecto {React frontend / Express backend / ambos}.
+Diseñá los atributos específicos (objeto `specs`) para la categoría de componente
+de PC "{categoria}" dentro del modelo Product de este proyecto.
 
-Stack trace o descripción del error:
----
-{pegar el stack trace o describir qué pasa y cuándo}
----
-
-Contexto adicional:
-- Archivo/componente donde ocurre: {nombre del archivo}
-- Acción que lo dispara: {qué hace el usuario o qué llamada se ejecuta}
-- Comportamiento esperado: {qué debería pasar}
-- Comportamiento actual: {qué pasa en cambio}
-
-Stack: {React / Node.js+Express / MongoDB}. Sin TypeScript.
-
-Por favor:
-1. Identificá la causa raíz (no solo el síntoma)
-2. Proponé el fix mínimo necesario (no refactorices código que no tiene el bug)
-3. Explicá en una oración por qué ese fix resuelve el problema
-4. Si hay riesgo de que el fix rompa algo más, mencionalo
+Devolveme:
+1. La lista de atributos técnicos clave que un comprador filtra o compara, con su
+   tipo de dato y unidad.
+2. Un ejemplo de documento Product completo (campos comunes + specs) para un
+   producto real de esa categoría.
+3. Qué atributos convendría validar o normalizar y por qué (recordá que `specs` es
+   Mixed y Mongoose no lo valida solo).
 ```
 
 **Ejemplo completado:**
-
 ```
-Tengo un bug en mi proyecto Express backend.
+Diseñá los atributos específicos (objeto `specs`) para la categoría de componente
+de PC "placa de video" (gpu) dentro del modelo Product de este proyecto.
 
-Stack trace o descripción del error:
----
-CastError: Cast to ObjectId failed for value "undefined" at path "_id" for model "Product"
-    at model.Query.exec (/node_modules/mongoose/lib/query.js:4359:21)
-    at /src/controllers/productController.js:18:5
----
-
-Contexto adicional:
-- Archivo/componente donde ocurre: src/controllers/productController.js, función getProductById
-- Acción que lo dispara: GET /api/products/:id cuando el frontend no envía el id correctamente
-- Comportamiento esperado: retornar el producto con ese _id o 404 si no existe
-- Comportamiento actual: crash del servidor con CastError
-
-Stack: Node.js+Express, MongoDB+Mongoose. Sin TypeScript.
-
-Por favor:
-1. Identificá la causa raíz
-2. Proponé el fix mínimo
-3. Explicá en una oración por qué resuelve el problema
-4. Si hay riesgo de romper algo más, mencionalo
+Devolveme:
+1. Atributos clave: vram (String, ej "12GB GDDR6X"), chipset (String, ej "AD104"),
+   tdp (Number, watts), interfaz (String, ej "PCIe 4.0"), puertos (Array de String).
+2. Ejemplo de documento:
+   {
+     name: "NVIDIA GeForce RTX 4070", brand: "NVIDIA", category: "gpu",
+     price: 599.99, stock: 7, image: "https://placehold.co/400x300",
+     description: "GPU para gaming 1440p con DLSS 3",
+     specs: { vram: "12GB GDDR6X", chipset: "AD104", tdp: 200, interfaz: "PCIe 4.0" }
+   }
+3. Validar: normalizar `tdp` a Number (para filtrar por consumo) y usar valores
+   consistentes en `vram`/`interfaz` (enum en el controller) para poder filtrar sin
+   sorpresas por typos, ya que `specs` es Mixed.
 ```
 
 ---
 
-## PT-04 — PR Description Generator
+## PT-04 · Bug Triage & Fix
 
-**Cuándo usar:** Después de terminar una feature o fix, para generar un título
-y descripción de PR siguiendo Conventional Commits, lista para pegar en GitHub.
+**Cuándo usarla:** cuando tenés un error con stack trace y necesitás diagnosticar la
+**causa raíz** y aplicar el **fix mínimo** sin cambios colaterales.
 
-**Template:**
-
+**Prompt:**
 ```
-A partir del siguiente git diff, generá una descripción de Pull Request.
+Tengo este error en {contexto: backend/frontend, endpoint o componente}:
 
-```diff
-{pegar el output de `git diff main...HEAD` o `git diff --staged`}
-```
+Stack trace:
+{pegá el stack trace completo}
 
-Formato requerido:
-- Título: Conventional Commits estricto — `tipo(scope): descripción` (máx 72 chars)
-- Cuerpo con estas secciones:
-  ## ¿Qué cambia?
-  (lista de cambios concretos, una línea por item)
+Pasos para reproducir: {qué hiciste}.
+Comportamiento esperado: {qué debería pasar}.
 
-  ## ¿Por qué?
-  (motivación o contexto del cambio)
-
-  ## ¿Cómo testear?
-  (pasos para verificar que funciona — asumí que no hay tests automáticos)
-
-  ## Checklist
-  - [ ] El código no tiene console.log de debug
-  - [ ] Las variables de entorno nuevas están en .env.example
-  - [ ] No se committieron archivos .env
-
-Idioma: español. Sin emojis.
+Diagnosticá la causa raíz (no solo el síntoma), explicá por qué ocurre, y proponé
+el fix MÍNIMO indicando archivo y líneas. No refactorices de más ni cambies
+comportamiento no relacionado. Si hay más de una causa posible, ordenalas por
+probabilidad.
 ```
 
 **Ejemplo completado:**
-
 ```
-A partir del siguiente git diff, generá una descripción de Pull Request.
+Tengo este error en el backend, al hacer GET /api/products/:id:
 
-```diff
-diff --git a/src/controllers/productController.js b/src/controllers/productController.js
-index 3a2f1b8..9c4d721 100644
---- a/src/controllers/productController.js
-+++ b/src/controllers/productController.js
-@@ -15,6 +15,11 @@ export const getProductById = async (req, res) => {
-   const { id } = req.params
-+  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-+    return res.status(400).json({ message: 'ID inválido' })
-+  }
-   try {
-     const product = await Product.findById(id)
-```
+Stack trace:
+CastError: Cast to ObjectId failed for value "seed-cpu-1" (type string) at path "_id" for model "Product"
+    at model.Query.exec (.../mongoose/lib/query.js:...)
 
-Formato requerido: [el descrito arriba]
-Idioma: español. Sin emojis.
+Pasos para reproducir: llamar GET /api/products/seed-cpu-1 con MONGO_URI seteada.
+Comportamiento esperado: que devuelva 400 (ID inválido) o 404, no que tire 500.
+
+Diagnosticá la causa raíz y proponé el fix mínimo indicando archivo y líneas.
 ```
+*(Diagnóstico esperado: el id "seed-cpu-1" no es un ObjectId; falta/está mal
+ubicada la validación `isValidObjectId(id)` antes de `findById`. Fix mínimo:
+validar el ObjectId y responder 400 antes de consultar, en
+server/src/controllers/productController.js → getProductById.)*
 
 ---
 
-## PT-05 — Interview Answer Framer (STAR)
+## PT-05 · Commit & PR Description Generator
 
-**Cuándo usar:** Cuando necesito preparar una respuesta honesta a una pregunta
-de entrevista técnica sobre bases de datos, distinguiendo claramente lo que
-hice en producción de lo que conozco a nivel teórico/ejercicios.
+**Cuándo usarla:** para transformar un `git diff` en un **commit** y una
+**descripción de PR** siguiendo Conventional Commits.
 
-**Template:**
-
+**Prompt:**
 ```
-Ayudame a armar una respuesta para esta pregunta de entrevista técnica:
+A partir de este git diff, generá:
+1. Un mensaje de commit en Conventional Commits (tipo(scope): descripción en
+   imperativo, < 72 chars la primera línea; cuerpo opcional con el porqué).
+2. Una descripción de PR con: título, resumen de qué cambia y por qué, lista de
+   cambios principales, y cómo probarlo.
 
-"{pregunta de entrevista}"
+Usá los tipos: feat, fix, refactor, docs, chore, test, style. Elegí el scope según
+la carpeta afectada (products, client, server, docs…).
 
-Contexto honesto sobre mi experiencia:
-- Lo que hice en producción: {describir proyecto real con MongoDB/Mongoose}
-- Lo que conozco más superficialmente: {describir nivel con MySQL u otro}
-- Nivel de seniority que aplico: Junior Full Stack Developer
-
-Formato STAR requerido:
-- Situación: contexto del proyecto real
-- Tarea: qué problema tenía que resolver con la base de datos
-- Acción: qué hice concretamente (comandos, decisiones, troubleshooting)
-- Resultado: qué pasó, qué aprendí
-
-Reglas:
-1. No inflar la experiencia ni inventar proyectos que no hice
-2. Si la pregunta toca algo que solo conozco superficialmente (MySQL), decirlo
-   explícitamente en la respuesta como parte de la honestidad técnica
-3. Tono natural, primera persona, sin sonar a recitado de manual
-4. Máximo 250 palabras
+git diff:
+{pegá el git diff}
 ```
 
 **Ejemplo completado:**
-
 ```
-Ayudame a armar una respuesta para esta pregunta de entrevista técnica:
+A partir de este git diff (agregué validación de ObjectId y respuesta 400 en
+getProductById del productController), generá commit y descripción de PR en
+Conventional Commits.
 
-"¿Tenés experiencia con bases de datos relacionales y no relacionales? ¿Cuándo
-elegirías una sobre la otra?"
+git diff:
++    if (!isValidObjectId(id)) {
++      return res.status(400).json({ message: 'ID inválido' });
++    }
 
-Contexto honesto sobre mi experiencia:
-- Lo que hice en producción: diseñé e implementé el esquema MongoDB para un
-  e-commerce CRUD: colección de productos con atributos variables por categoría,
-  validaciones con Mongoose, deploy en MongoDB Atlas + Render
-- Lo que conozco más superficialmente: MySQL a nivel de consultas básicas
-  (SELECT, JOIN, INSERT/UPDATE), ejercicios en curso, nunca un proyecto
-  completo desplegado
+→ Commit sugerido:
+fix(products): responder 400 ante ObjectId inválido en getProductById
 
-Nivel de seniority que aplico: Junior Full Stack Developer
+Evita el 500 por CastError cuando el id no tiene formato de ObjectId.
 
-Formato STAR requerido + reglas de honestidad técnica [descritas arriba].
-Máximo 250 palabras.
+→ PR:
+Título: fix(products): validar ObjectId en getProductById
+Resumen: antes, un id malformado provocaba un 500 (CastError de Mongoose). Ahora
+se valida el formato y se responde 400.
+Cambios: validación isValidObjectId antes de findById.
+Cómo probar: GET /api/products/123 → 400 en vez de 500.
 ```
 
 ---
 
-## PT-06 — Debugging de CORS y Conexión Frontend-Backend
+## PT-06 · CORS & Conexión Frontend–Backend (extra)
 
-**Cuándo usar:** Cuando el frontend React no puede comunicarse con la API
-Express (errores CORS, 404 en los endpoints, o respuestas vacías). Es el bug
-más frecuente al levantar el stack completo por primera vez o cambiar de
-entorno (local → deploy).
+**Cuándo usarla:** cuando el frontend (Vite) no logra consumir la API y sospechás
+de CORS, URL mal armada o el backend caído. Es el bug más común en este stack.
 
-**Template:**
-
+**Prompt:**
 ```
-Tengo un problema de comunicación entre mi frontend React (corriendo en
-{frontendURL}) y mi backend Express (corriendo en {backendURL}).
+El frontend React (Vite, {origen, ej http://localhost:5173}) no puede consumir la
+API Express ({url, ej http://localhost:5000}). Síntoma en consola del navegador:
+{pegá el error: CORS / Failed to fetch / 404 / Network error}.
 
-Error que veo en la consola del browser:
----
-{pegar el error completo}
----
+Datos: el fetch se hace en {archivo}. La config de CORS del server está en
+{server.js}. VITE_API_URL = {valor}.
 
-Configuración actual:
-- En el frontend, las llamadas a la API usan: {axios.get('{URL}') o fetch('{URL}')}
-- En el backend, el middleware de CORS está configurado como: {pegar código}
-- Variables de entorno del frontend: {REACT_APP_API_URL o VITE_API_URL = valor}
-
-Stack: React (CRA o Vite), Express.js. Deploys en {Vercel frontend / Render backend}.
-
-Por favor:
-1. Identificá si es un problema de CORS, de URL incorrecta, o de configuración
-   de variables de entorno
-2. Proponé el fix específico para cada capa (frontend, backend, configuración
-   de deploy si aplica)
-3. Dame un checklist de 3 pasos para verificar que la conexión quedó bien
+Diagnosticá la causa (CORS mal configurado, origen no permitido, URL/puerto
+equivocado, backend no levantado, ruta inexistente) y dame el fix mínimo. Aclarás
+qué revisar primero para descartar rápido.
 ```
 
 **Ejemplo completado:**
-
 ```
-Tengo un problema de comunicación entre mi frontend React (corriendo en
-https://mi-tienda.vercel.app) y mi backend Express (corriendo en
-https://mi-api.onrender.com).
+El frontend React (Vite, http://localhost:5173) no puede consumir la API Express
+(http://localhost:5000). Síntoma: "Access to fetch at 'http://localhost:5000/api/products'
+from origin 'http://localhost:5173' has been blocked by CORS policy".
 
-Error que veo en la consola del browser:
----
-Access to XMLHttpRequest at 'https://mi-api.onrender.com/api/products' from
-origin 'https://mi-tienda.vercel.app' has been blocked by CORS policy:
-No 'Access-Control-Allow-Origin' header is present on the requested resource.
----
+Datos: el fetch se hace en client/src/api/products.js. La config de CORS está en
+server/server.js con cors({ origin: CLIENT_ORIGIN }). VITE_API_URL=http://localhost:5000.
 
-Configuración actual:
-- En el frontend: axios.get(`${process.env.REACT_APP_API_URL}/products`)
-- En el backend: app.use(cors()) — sin opciones
-- Variables de entorno: REACT_APP_API_URL=https://mi-api.onrender.com/api
-
-Stack: React (CRA), Express.js. Deploy en Vercel (frontend) y Render (backend).
-
-Por favor: [diagnóstico, fix y checklist como se describe arriba]
+Diagnosticá la causa y dame el fix mínimo.
 ```
+*(Diagnóstico esperado: `CLIENT_ORIGIN` en el server no coincide con el origen real
+del frontend (5173). Fix: setear `CLIENT_ORIGIN=http://localhost:5173` en
+server/.env o ajustar el default en server.js.)*

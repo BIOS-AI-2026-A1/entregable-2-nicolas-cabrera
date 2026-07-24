@@ -1,106 +1,98 @@
-# Proyecto Bios — Configuración de DevEx con Claude Code
+# 🖥️ Tienda de PC
 
-Repositorio de evaluación de competencia en **Claude Code**, configurado como
-parte de mi portfolio para entrevistas de **Full Stack Developer Junior**.
+E-commerce de **componentes de PC** (procesadores, placas de video, memorias RAM,
+motherboards, fuentes, gabinetes y periféricos). Proyecto de **portfolio** de un
+dev Full Stack Junior, construido como monorepo React + Express + MongoDB.
 
-Incluye una memoria de proyecto, plantillas de prompt reutilizables, un skill
-cargable, un subagente de revisión de código, y un ejemplo real de backend
-Express + MongoDB que sirve de referencia para todo lo anterior.
+> El repositorio también funciona como evaluación de trabajo con Claude Code:
+> incluye convenciones (`CLAUDE.md`), diagramas de arquitectura, un ADR, plantillas
+> de prompt, una skill y un subagente. Ver la sección **Entregables**.
 
-**Stack:** React JS · JavaScript ES6+ · Tailwind CSS · Node.js · Express.js · MongoDB + Mongoose
-**Deploy:** Vercel (frontend) · Render (backend) · Netlify (estáticos)
+## Stack
 
----
+| Capa | Tecnologías |
+|------|-------------|
+| Frontend (`/client`) | React (Vite), JavaScript ES6+, Tailwind CSS |
+| Backend (`/server`) | Node.js, Express.js |
+| Base de datos | MongoDB + Mongoose (con fallback a datos seed en memoria) |
 
-## 🎥 Video demo (3 min)
-
-`[VIDEO DEMO — pegar link acá]`
-
-> Guion ejecutable paso a paso en [`docs/video-demo-script.md`](docs/video-demo-script.md)
-
----
-
-## 📦 Entregables
-
-### 1. CLAUDE.md — Memoria de proyecto
-📄 [`CLAUDE.md`](CLAUDE.md)
-
-Fuente de verdad para cualquier agente que trabaje en el repo. Contiene el stack
-técnico con mi nivel real de experiencia (honesto, sin inflar), las convenciones
-de código (Conventional Commits, naming de ramas, estructura de carpetas),
-las reglas de comportamiento para Claude, y **2 decisiones de arquitectura**
-desarrolladas en profundidad:
-- **MongoDB + Mongoose vs MySQL** para el CRUD de e-commerce.
-- **Tailwind CSS vs Bootstrap** para la estética dark/cyberpunk del portfolio.
-
-### 2. Plantillas de prompt
-📄 [`prompts/PROMPTS.md`](prompts/PROMPTS.md)
-
-6 plantillas reutilizables, cada una con nombre, cuándo usarla, variables entre
-`{llaves}` y un ejemplo real completado:
-1. **React Component Scaffold** — componente funcional con props, estado y Tailwind.
-2. **Express + MongoDB CRUD Endpoint** — modelo + controller + rutas.
-3. **Bug Triage & Fix** — diagnóstico de causa raíz desde un stack trace.
-4. **PR Description Generator** — título y descripción desde un `git diff`.
-5. **Interview Answer Framer (STAR)** — respuestas honestas sobre bases de datos.
-6. **Debugging de CORS y conexión Frontend-Backend** — el bug más frecuente del stack.
-
-> Se eligió un único archivo `PROMPTS.md` (en vez de un archivo por plantilla)
-> porque con 6 plantillas es más fácil de leer de una pasada y referenciar en la demo.
-
-### 3. Skill cargable
-📄 [`.claude/skills/scaffold-crud-endpoint/SKILL.md`](.claude/skills/scaffold-crud-endpoint/SKILL.md)
-
-Skill `scaffold-crud-endpoint` que genera un endpoint CRUD completo (modelo
-Mongoose + controller con manejo de errores + rutas) siguiendo las convenciones
-de este proyecto. Incluye plantillas de código, checklist de calidad y el patrón
-exacto de validación y status codes que uso.
-
-### 4. Subagente de revisión de código
-📄 [`.claude/agents/code-reviewer.md`](.claude/agents/code-reviewer.md)
-
-Subagente `code-reviewer` que corre `git diff`, lee las convenciones de
-`CLAUDE.md`, y devuelve un reporte estructurado clasificando hallazgos en
-🔴 Crítico / 🟡 Importante / 🔵 Menor / ✅ Lo que está bien. Revisa seguridad
-(credenciales hardcodeadas, inputs sin validar), correctitud (try/catch, status
-codes) y consistencia con el proyecto.
-
-> Probado sobre el código de `src/`: detectó correctamente una función async sin
-> `try/catch` y un endpoint sin validación de ObjectId, ambos corregidos.
-
----
-
-## 📂 Estructura del repositorio
+## Estructura
 
 ```
-prooyecto-bios/
-├── CLAUDE.md                  # Entregable 1: memoria de proyecto
-├── prompts/
-│   └── PROMPTS.md             # Entregable 2: plantillas de prompt
-├── .claude/
-│   ├── skills/
-│   │   └── scaffold-crud-endpoint/
-│   │       └── SKILL.md       # Entregable 3: skill cargable
-│   └── agents/
-│       └── code-reviewer.md   # Entregable 4: subagente
-├── docs/
-│   └── video-demo-script.md   # Guion del video demo
-├── src/                       # Backend de ejemplo (referencia real)
-│   ├── models/Product.js
-│   ├── controllers/productController.js
-│   ├── routes/productRoutes.js
-│   └── config/db.js
-├── server.js
-├── .env.example
-└── .gitignore
+prooyecto bios/
+├── client/          # Frontend React + Vite + Tailwind
+├── server/          # API REST Express + Mongoose
+├── docs/            # PLAN.md, diagramas C4 y ADRs
+├── prompts/         # Plantillas de prompt reutilizables
+└── .claude/         # Subagente (code-reviewer) y skill (scaffold-product-endpoint)
 ```
 
----
+## Cómo levantar el prototipo
 
-## 🚀 Cómo usar este repo con Claude Code
+Requisitos: **Node.js 18+**. MongoDB es **opcional** — sin él, la API corre en
+modo seed con datos de ejemplo.
 
-1. Abrí el directorio con Claude Code: `claude` desde la raíz del repo.
-2. `CLAUDE.md` se carga automáticamente como contexto.
-3. Pedí scaffoldear un recurso → se dispara el skill `scaffold-crud-endpoint`.
-4. Después de escribir código, invocá al subagente `code-reviewer` para revisarlo.
-5. Usá las plantillas de `prompts/PROMPTS.md` para tareas recurrentes.
+### 1. Backend (`/server`)
+```bash
+cd server
+npm install
+cp .env.example .env     # opcional: completá MONGO_URI para usar MongoDB real
+npm run dev              # levanta la API en http://localhost:5000
+```
+Probar: `GET http://localhost:5000/api/products` devuelve el catálogo.
+`GET http://localhost:5000/api/health` indica el modo (`seed` o `mongodb`).
+
+### 2. Frontend (`/client`)
+En otra terminal:
+```bash
+cd client
+npm install
+cp .env.example .env     # opcional: por defecto apunta a http://localhost:5000
+npm run dev              # abre la app en http://localhost:5173
+```
+
+La UI lista los productos en tarjetas (imagen, categoría, marca, specs, precio y
+botón "Agregar al carrito").
+
+### Modo MongoDB (opcional)
+Definí `MONGO_URI` en `server/.env` (Atlas o local) y reiniciá el backend: la API
+pasa a leer/escribir en Mongo y habilita las operaciones de escritura (POST/PUT/DELETE).
+
+## API
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/health` | Estado y modo (seed/mongodb) |
+| GET | `/api/products` | Lista de productos |
+| GET | `/api/products/:id` | Un producto por id |
+| POST | `/api/products` | Crear producto *(requiere MongoDB)* |
+| PUT | `/api/products/:id` | Actualizar *(requiere MongoDB)* |
+| DELETE | `/api/products/:id` | Eliminar *(requiere MongoDB)* |
+
+## Entregables
+
+Los 8 entregables de la evaluación y la ruta de cada uno:
+
+| # | Entregable | Ruta |
+|---|-----------|------|
+| 1 | Repo git + estructura base | [`.gitignore`](.gitignore), [`client/`](client), [`server/`](server) |
+| 2 | Convenciones + subagentes + plan ejecutado | [`CLAUDE.md`](CLAUDE.md) |
+| 3 | Prototipo funcional (API + UI) | [`server/`](server), [`client/`](client) |
+| 4 | Diagrama C4 nivel 1 (contexto) | [`docs/architecture/c4-level1-context.md`](docs/architecture/c4-level1-context.md) |
+| 4 | Diagrama C4 nivel 2 (contenedores) | [`docs/architecture/c4-level2-container.md`](docs/architecture/c4-level2-container.md) |
+| 5 | ADR de la decisión clave | [`docs/architecture/adr/0001-mongodb-catalogo-flexible.md`](docs/architecture/adr/0001-mongodb-catalogo-flexible.md) |
+| 6 | Plantillas de prompt (6) | [`prompts/PROMPTS.md`](prompts/PROMPTS.md) |
+| 7 | Skill cargable | [`.claude/skills/scaffold-product-endpoint/SKILL.md`](.claude/skills/scaffold-product-endpoint/SKILL.md) |
+| 8 | Subagente code-reviewer | [`.claude/agents/code-reviewer.md`](.claude/agents/code-reviewer.md) |
+
+El plan de trabajo ejecutado está en [`docs/PLAN.md`](docs/PLAN.md).
+
+## Estado y próximos pasos
+
+Prototipo funcional (catálogo). Pendiente / posible roadmap: carrito y checkout,
+autenticación de admin, filtros por categoría y specs, integración de pasarela de
+pago y servicio de email (ver diagramas C4), y suite de tests.
+
+## Licencia
+
+MIT.

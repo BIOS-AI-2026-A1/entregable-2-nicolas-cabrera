@@ -2,6 +2,13 @@ import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import { isDbConnected } from '../config/db.js';
 import { seedProducts } from '../data/seedProducts.js';
+import {
+  buildMongoFilter,
+  buildMongoSort,
+  computeFacets,
+  filterSeedProducts,
+  parseProductQuery,
+} from '../utils/productQuery.js';
 
 // Controller del recurso Product.
 // Cada handler contempla el "modo dual":
@@ -19,16 +26,72 @@ const requireDb = (res) =>
       'Esta operación requiere MongoDB. Definí MONGO_URI en server/.env para habilitar escritura.',
   });
 
-// GET /api/products  → lista todos los productos.
+// GET /api/products  → lista el catálogo con filtros, orden y paginación.
+//
+// Query params (todos opcionales):
+//   q, category (CSV), brand (CSV), minPrice, maxPrice,
+//   spec[clave]=valor, sort, page, limit
+//
+// La respuesta mantiene { source, count, data } y suma { total, page, pages }.
+// `count` son los items de esta página; `total`, todos los que matchean.
 export const getProducts = async (req, res) => {
   try {
-    if (!isDbConnected()) {
-      return res.status(200).json({ source: 'seed', count: seedProducts.length, data: seedProducts });
+    // Se valida ANTES de tocar la base: un query inválido no dispara consulta.
+    const parsed = parseProductQuery(req.query);
+    if (!parsed.ok) {
+      return res.status(400).json({ message: parsed.message });
     }
-    const products = await Product.find().sort({ createdAt: -1 });
-    return res.status(200).json({ source: 'mongodb', count: products.length, data: products });
+    const opts = parsed.value;
+
+    if (!isDbConnected()) {
+      const { items, total } = filterSeedProducts(seedProducts, opts);
+      return res.status(200).json({
+        source: 'seed',
+        count: items.length,
+        total,
+        page: opts.page,
+        pages: Math.max(1, Math.ceil(total / opts.limit)),
+        data: items,
+      });
+    }
+
+    const filter = buildMongoFilter(opts);
+    const [products, total] = await Promise.all([
+      Product.find(filter)
+        .sort(buildMongoSort(opts.sort))
+        .skip((opts.page - 1) * opts.limit)
+        .limit(opts.limit),
+      Product.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
+      source: 'mongodb',
+      count: products.length,
+      total,
+      page: opts.page,
+      pages: Math.max(1, Math.ceil(total / opts.limit)),
+      data: products,
+    });
   } catch (error) {
     return res.status(500).json({ message: 'Error al obtener los productos', error: error.message });
+  }
+};
+
+// GET /api/products/facets  → valores disponibles para armar los filtros.
+// Devuelve categorías y marcas con conteo, rango de precio y las claves de
+// `specs` existentes por categoría. Es lo que hace que el panel de filtros
+// muestre VRAM para GPUs y watts para fuentes sin hardcodear nada en el front.
+export const getProductFacets = async (req, res) => {
+  try {
+    if (!isDbConnected()) {
+      return res.status(200).json({ source: 'seed', data: computeFacets(seedProducts) });
+    }
+
+    // `lean()` devuelve objetos planos: alcanza para contar y es más liviano.
+    const products = await Product.find().lean();
+    return res.status(200).json({ source: 'mongodb', data: computeFacets(products) });
+  } catch (error) {
+    return res.status(500).json({ message: 'Error al obtener las facetas', error: error.message });
   }
 };
 

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getProducts,
+  getProductFacets,
   getProductById,
   createProduct,
   updateProduct,
@@ -11,6 +12,8 @@ import {
 const router = Router();
 
 router.get('/', getProducts);
+// OJO: /facets va ANTES que /:id. Si no, Express matchea /:id con id="facets".
+router.get('/facets', getProductFacets);
 router.get('/:id', getProductById);
 router.post('/', createProduct);
 router.put('/:id', updateProduct);

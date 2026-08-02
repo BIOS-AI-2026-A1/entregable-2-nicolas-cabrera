@@ -8,6 +8,7 @@ import SearchCommand from './components/SearchCommand.jsx';
 import CartButton from './components/CartButton.jsx';
 import CartDrawer from './components/CartDrawer.jsx';
 import FlyToCartLayer from './components/FlyToCartLayer.jsx';
+import CompareBar from './components/CompareBar.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { layerPage } from './lib/motion.js';
@@ -16,6 +17,7 @@ import { layerPage } from './lib/motion.js';
 // select, sheet y checkbox de Radix, que la home no necesita para pintar.
 const Catalog = lazy(() => import('./pages/Catalog.jsx'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail.jsx'));
+const Compare = lazy(() => import('./pages/Compare.jsx'));
 
 // Envuelve cada ruta con el patrón `layer` para la transición de página.
 function Page({ children }) {
@@ -70,6 +72,14 @@ function App() {
                 }
               />
               <Route
+                path="/comparar"
+                element={
+                  <Page>
+                    <Compare />
+                  </Page>
+                }
+              />
+              <Route
                 path="*"
                 element={
                   <Page>
@@ -86,6 +96,7 @@ function App() {
 
       <CartDrawer />
       <FlyToCartLayer />
+      <CompareBar />
     </div>
   );
 }

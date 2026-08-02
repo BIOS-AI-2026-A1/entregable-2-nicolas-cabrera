@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { m } from 'framer-motion';
 
 import { Button } from '@/components/ui/button.jsx';
+import CompareToggle from './CompareToggle.jsx';
 import { useCart } from '@/context/CartContext.jsx';
 import { categoryLabel, formatPrice, specLabel, specValue } from '@/lib/format.js';
 import { lift, reveal } from '@/lib/motion.js';
@@ -43,8 +44,12 @@ function ProductCard({ product, index = 0 }) {
         whileTap="tap"
         className="group relative flex h-full flex-col overflow-hidden rounded-lg border bg-card shadow-soft"
       >
-        {/* El link cubre imagen y textos. El botón queda fuera para no anidar
-            controles interactivos dentro de un <a>. */}
+        {/* Va acá y no dentro del <div> de la imagen porque ese está adentro
+            del <a>, y un <button> no puede anidarse en un enlace. */}
+        <CompareToggle product={product} className="absolute right-4 top-4 z-10" />
+
+        {/* El link cubre imagen y textos. Los botones quedan fuera para no
+            anidar controles interactivos dentro de un <a>. */}
         <Link to={`/producto/${productId}`} className="flex flex-1 flex-col focus-visible:outline-none">
           <div className="relative overflow-hidden bg-muted/40">
             <img

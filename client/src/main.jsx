@@ -5,6 +5,7 @@ import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 
 import App from './App.jsx';
 import { CartProvider } from './context/CartContext.jsx';
+import { CompareProvider } from './context/CompareContext.jsx';
 import './index.css';
 
 // LazyMotion + domAnimation carga solo el subconjunto de features que usamos
@@ -20,7 +21,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">
           <CartProvider>
-            <App />
+            <CompareProvider>
+              <App />
+            </CompareProvider>
           </CartProvider>
         </MotionConfig>
       </LazyMotion>

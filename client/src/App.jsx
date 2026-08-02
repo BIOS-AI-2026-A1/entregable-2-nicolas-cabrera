@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, m } from 'framer-motion';
 
+import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
 import Catalog from './pages/Catalog.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -24,19 +26,7 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Navbar definitiva (sticky + glass) llega en la Fase 2. */}
-      <header className="border-b">
-        <div className="container flex items-center justify-between py-4">
-          <Link to="/" className="text-lg font-semibold tracking-tight">
-            Tienda de PC
-          </Link>
-          <nav className="flex items-center gap-6 text-sm">
-            <Link to="/catalogo" className="text-muted-foreground hover:text-foreground">
-              Catálogo
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <Navbar />
 
       <main className="flex-1">
         <Suspense fallback={<div className="container py-20" />}>
@@ -80,9 +70,7 @@ function App() {
         </Suspense>
       </main>
 
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-        Proyecto de portfolio · React + Express + MongoDB
-      </footer>
+      <Footer />
     </div>
   );
 }

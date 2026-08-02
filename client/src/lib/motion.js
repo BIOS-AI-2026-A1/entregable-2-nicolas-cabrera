@@ -28,29 +28,38 @@ export const VIEWPORT = { once: true, amount: 0.2, margin: '0px 0px -80px 0px' }
 
 // --- 1. reveal ---------------------------------------------------------------
 
+/** Tope de items a escalonar; a partir de ahí todos entran con el mismo delay. */
+export const STAGGER_LIMIT = 6;
+
+const STAGGER_STEP = 0.04;
+
+/**
+ * Entrada de secciones y tarjetas.
+ * Acepta el índice del item vía `custom` para escalonar la grilla. El delay se
+ * topea en STAGGER_LIMIT: sin ese tope, una grilla de 36 items tendría al
+ * último esperando más de un segundo y el scroll se sentiría trabado.
+ */
 export const reveal = {
   hidden: { opacity: 0, y: 12 },
-  visible: {
+  visible: (index = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: DURATION.slow, ease: EASE },
-  },
+    transition: {
+      duration: DURATION.slow,
+      ease: EASE,
+      delay: Math.min(index, STAGGER_LIMIT) * STAGGER_STEP,
+    },
+  }),
 };
 
 /**
- * Contenedor que escalona los hijos con `reveal`.
- * El stagger se topea para que una grilla larga no arrastre el scroll:
- * a partir del 6º item todos entran juntos.
+ * Contenedor de reveals. No define stagger propio: el escalonado lo resuelve
+ * cada hijo con su `custom`. Solo propaga hidden/visible.
  */
 export const revealStagger = {
   hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.04, delayChildren: 0.02 },
-  },
+  visible: {},
 };
-
-/** Tope de items a escalonar; el resto entra sin delay. */
-export const STAGGER_LIMIT = 6;
 
 // --- 2. lift -----------------------------------------------------------------
 

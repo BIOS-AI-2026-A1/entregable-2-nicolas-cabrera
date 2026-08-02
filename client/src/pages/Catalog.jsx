@@ -13,7 +13,8 @@ function Catalog() {
         </p>
       </header>
 
-      <ProductList />
+      {/* En la Fase 4 estos params pasan a salir del panel de filtros. */}
+      <ProductList params={{ limit: 24 }} skeletonCount={8} />
     </section>
   );
 }

@@ -1,66 +1,116 @@
-// Tarjeta de un producto del catálogo.
-// Muestra imagen (placeholder), categoría, nombre, marca, specs, precio y un
-// botón "Agregar al carrito" (demo, sin lógica de carrito todavía).
+import { Link } from 'react-router-dom';
+import { m } from 'framer-motion';
 
-// Etiquetas legibles para cada categoría del enum del backend.
-const CATEGORY_LABELS = {
-  cpu: 'Procesador',
-  gpu: 'Placa de video',
-  ram: 'Memoria RAM',
-  motherboard: 'Motherboard',
-  psu: 'Fuente',
-  case: 'Gabinete',
-  storage: 'Almacenamiento',
-  cooling: 'Refrigeración',
-  peripheral: 'Periférico',
-};
+import { Button } from '@/components/ui/button.jsx';
+import { categoryLabel, formatPrice, specLabel, specValue } from '@/lib/format.js';
+import { lift, reveal } from '@/lib/motion.js';
+import { cn } from '@/lib/utils.js';
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'USD' }).format(price);
+// Umbral para avisar poco stock. Es un dato real del producto, no un falso
+// sentido de urgencia: solo se muestra si de verdad quedan pocas unidades.
+const LOW_STOCK_THRESHOLD = 6;
 
-function ProductCard({ product }) {
-  const { name, brand, category, price, image, specs } = product;
+/**
+ * Tarjeta de un producto del catálogo.
+ *
+ * Composición de animaciones: el <article> exterior lleva el patrón `reveal`
+ * (lo dispara el stagger del contenedor) y el div interior lleva `lift` para
+ * el hover. Van en elementos distintos porque son dos sets de variantes con
+ * nombres propios y no pueden convivir en el mismo nodo.
+ */
+function ProductCard({ product, index = 0, onAddToCart }) {
+  const { id, _id, name, brand, category, price, image, specs, stock } = product;
+  const productId = id || _id;
 
-  // Tomamos hasta 3 specs para mostrar como chips.
+  // Hasta 3 specs como chips: lo justo para comparar de un vistazo.
   const specEntries = specs ? Object.entries(specs).slice(0, 3) : [];
+  const isLowStock = typeof stock === 'number' && stock > 0 && stock <= LOW_STOCK_THRESHOLD;
+  const isOutOfStock = stock === 0;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-      <div className="relative">
-        <img src={image} alt={name} className="h-44 w-full object-cover" />
-        <span className="absolute left-2 top-2 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-medium text-white">
-          {CATEGORY_LABELS[category] || category}
-        </span>
-      </div>
+    // `custom` alimenta el delay escalonado del preset reveal.
+    <m.article variants={reveal} custom={index} className="h-full">
+      <m.div
+        variants={lift}
+        initial="rest"
+        whileHover="hover"
+        whileTap="tap"
+        className="group relative flex h-full flex-col overflow-hidden rounded-lg border bg-card shadow-soft"
+      >
+        {/* El link cubre imagen y textos. El botón queda fuera para no anidar
+            controles interactivos dentro de un <a>. */}
+        <Link to={`/producto/${productId}`} className="flex flex-1 flex-col focus-visible:outline-none">
+          <div className="relative overflow-hidden bg-muted/40">
+            <img
+              src={image}
+              alt={name}
+              loading="lazy"
+              decoding="async"
+              width="400"
+              height="300"
+              className={cn(
+                'aspect-[4/3] w-full object-contain p-6',
+                // Zoom sutil de la imagen en hover: solo transform.
+                'transition-transform duration-300 ease-out group-hover:scale-[1.04]',
+                isOutOfStock && 'opacity-50'
+              )}
+            />
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{brand}</p>
-        <h3 className="text-base font-semibold text-slate-800">{name}</h3>
-
-        {specEntries.length > 0 && (
-          <ul className="flex flex-wrap gap-1">
-            {specEntries.map(([key, value]) => (
-              <li
-                key={key}
-                className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600"
+            {(isLowStock || isOutOfStock) && (
+              <span
+                className={cn(
+                  'absolute left-4 top-4 rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur',
+                  isOutOfStock
+                    ? 'bg-foreground/80 text-background'
+                    : 'bg-background/85 text-foreground'
+                )}
               >
-                {String(value)}
-              </li>
-            ))}
-          </ul>
-        )}
+                {isOutOfStock ? 'Sin stock' : `Quedan ${stock}`}
+              </span>
+            )}
+          </div>
 
-        <div className="mt-auto flex items-center justify-between pt-3">
-          <span className="text-lg font-bold text-slate-900">{formatPrice(price)}</span>
-          <button
+          <div className="flex flex-1 flex-col gap-3 p-5">
+            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              {brand} · {categoryLabel(category)}
+            </p>
+
+            <h3 className="text-base font-semibold leading-snug tracking-tight group-hover:text-primary">
+              {name}
+            </h3>
+
+            {specEntries.length > 0 && (
+              <ul className="flex flex-wrap gap-1.5">
+                {specEntries.map(([key, value]) => (
+                  <li
+                    key={key}
+                    className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground"
+                    title={specLabel(key)}
+                  >
+                    {specValue(key, value)}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <p className="mt-auto pt-2 text-xl font-semibold tracking-tight">
+              {formatPrice(price)}
+            </p>
+          </div>
+        </Link>
+
+        <div className="px-5 pb-5">
+          <Button
             type="button"
-            className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+            className="w-full"
+            disabled={isOutOfStock}
+            onClick={() => onAddToCart?.(product)}
           >
-            Agregar al carrito
-          </button>
+            {isOutOfStock ? 'Sin stock' : 'Agregar al carrito'}
+          </Button>
         </div>
-      </div>
-    </article>
+      </m.div>
+    </m.article>
   );
 }
 

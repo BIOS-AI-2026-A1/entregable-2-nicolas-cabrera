@@ -72,11 +72,20 @@ export function specLabel(key) {
   return SPEC_LABELS[key] || key;
 }
 
-/** Da unidad a los valores numéricos que la necesitan. */
+// Unidad o sustantivo que acompaña a cada valor. Sin esto, un chip que dice
+// "6" y otro que dice "12" no le dicen nada a nadie.
+const SPEC_UNITS = {
+  tdp: (v) => `${v}W`,
+  watts: (v) => `${v}W`,
+  frequency: (v) => `${v} MHz`,
+  cores: (v) => `${v} núcleos`,
+  threads: (v) => `${v} hilos`,
+  fanSize: (v) => String(v),
+};
+
+/** Da unidad o contexto al valor de una spec: 6 → "6 núcleos", 65 → "65W". */
 export function specValue(key, value) {
   if (value === null || value === undefined || value === '') return '—';
-  if (key === 'tdp') return `${value}W`;
-  if (key === 'watts') return `${value}W`;
-  if (key === 'frequency') return `${value} MHz`;
-  return String(value);
+  const withUnit = SPEC_UNITS[key];
+  return withUnit ? withUnit(value) : String(value);
 }

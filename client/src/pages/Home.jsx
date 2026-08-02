@@ -26,7 +26,7 @@ function Home() {
 
       <section className="container pb-16">
         <h2 className="mb-8 text-2xl font-semibold tracking-tight">Destacados</h2>
-        <ProductList />
+        <ProductList params={{ limit: 8 }} skeletonCount={8} />
       </section>
     </>
   );

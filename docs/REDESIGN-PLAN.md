@@ -218,14 +218,30 @@ y navegación completa por teclado en drawer y modales.
 
 ## Checklist de ejecución
 
-- [ ] Fase 0 — Cimientos
-- [ ] Fase 1 — API de catálogo + seed ampliado
-- [ ] Fase 2 — Catálogo premium
-- [ ] Fase 3 — Home con hero y bento
-- [ ] Fase 4 — Buscador, filtros y orden
-- [ ] Fase 5 — Carrito
-- [ ] Fase 6 — Detalle y comparador
-- [ ] Cierre — dark mode, README y resumen
+- [x] **Fase 0 — Cimientos.** Tokens CSS claro/oscuro, `lib/motion.js` con los 3
+  patrones, `LazyMotion` en modo strict, routing con rutas diferidas, shadcn/ui 2.x,
+  `formatPrice` unificado.
+- [x] **Fase 1 — API de catálogo + seed ampliado.** `utils/productQuery.js` compartido
+  por seed y Mongo, query params con validación previa a la base, `/facets`, seed de
+  9 a 36 productos, placeholders SVG locales.
+- [x] **Fase 2 — Catálogo premium.** ProductCard reescrita, skeletons sin layout
+  shift, estados vacío y de error con acción, navbar sticky con glass, footer.
+- [x] **Fase 3 — Home.** Hero con parallax por transform, bento de 9 categorías con
+  conteos desde `/facets`, franja de señales de confianza.
+- [x] **Fase 4 — Descubrimiento.** Filtros dinámicos por atributo, buscador con
+  debounce y `AbortController`, orden, chips de filtros activos, estado en la URL,
+  paginación con `IntersectionObserver` + botón accesible.
+- [x] **Fase 5 — Carrito.** Contexto con `useReducer` y `localStorage`, drawer sobre
+  Radix, animación de vuelo al carrito, cantidades limitadas al stock.
+- [x] **Fase 6 — Detalle y comparador.** Zoom con `transform-origin`, relacionados,
+  CTA fijo en móvil, comparador de hasta 3 con resaltado de diferencias.
+- [x] **Cierre.** Modo oscuro sin flash inicial, README actualizado.
+
+### Fuera de alcance (decidido durante la ejecución)
+
+- **Vista 360° del producto**: sin fotos reales no es honesto simularla.
+- **Checkout y pasarela de pago**: el botón "Finalizar compra" no tiene lógica.
+- **Suite de tests**: el proyecto sigue sin una configurada.
 
 ## Convenciones
 

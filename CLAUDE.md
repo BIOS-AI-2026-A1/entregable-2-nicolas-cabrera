@@ -59,6 +59,22 @@ prompts/                             # plantillas de prompt
   directivas). Botones con `type`, imágenes con `alt`, listas con `key`.
 - **Secretos**: nunca versionar `.env`; usar `.env.example` como plantilla.
 
+### Design system (frontend)
+- **Colores por token, nunca literales.** Usar `bg-primary`, `text-muted-foreground`,
+  etc. Nada de `bg-indigo-600`. Los tokens viven en `client/src/index.css` y se
+  mapean en `client/tailwind.config.js`. Ahí se cambia la identidad visual y el
+  tema oscuro sale gratis.
+- **Solo 3 patrones de animación** en todo el sitio, definidos en
+  `client/src/lib/motion.js`: `reveal` (entrada al scrollear), `lift` (hover/tap) y
+  `layer` (overlays y rutas). Ningún componente define transiciones inline.
+- **Presupuesto de animación**: solo `transform`, `opacity` y `filter`; ninguna
+  duración por encima de 420 ms; un único easing.
+- **`prefers-reduced-motion`** lo cubre `<MotionConfig reducedMotion="user">` en
+  `main.jsx`. Los valores derivados del scroll (`useTransform`) NO están cubiertos:
+  ahí hay que consultar `useReducedMotion()` a mano.
+- **Framer Motion en modo strict**: importar `m`, no `motion`, o el bundle crece.
+- Imágenes con `loading="lazy"`, `decoding="async"` y espacio reservado.
+
 ## 3. Reglas de comportamiento para el asistente
 
 1. **Nunca hacer `git push` a `main`** (ni a ninguna rama) sin mi confirmación.
@@ -116,6 +132,10 @@ El plan completo está en [`docs/PLAN.md`](docs/PLAN.md). Resumen de lo hecho:
 - [x] **6. Plantillas de prompt** — `prompts/PROMPTS.md` (6 plantillas con ejemplos).
 - [x] **7. Skill** — `scaffold-product-endpoint` (ver sección 5).
 - [x] **8. Subagente** — `code-reviewer` (ver sección 4).
+- [x] **9. Rediseño premium del frontend** — plan y diagnóstico en
+  [`docs/REDESIGN-PLAN.md`](docs/REDESIGN-PLAN.md). Design system con tokens CSS
+  (claro/oscuro), shadcn/ui + Framer Motion, routing, filtros por atributos de
+  hardware, buscador, carrito y comparador. Rama `feat/rediseno-premium`.
 
 Pasos manuales pendientes: `npm install` en cada carpeta, reiniciar Claude Code
 para invocar skill/subagente de forma nativa, crear el repo en GitHub y `push`.

@@ -9,6 +9,7 @@ import CartButton from './components/CartButton.jsx';
 import CartDrawer from './components/CartDrawer.jsx';
 import FlyToCartLayer from './components/FlyToCartLayer.jsx';
 import CompareBar from './components/CompareBar.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { layerPage } from './lib/motion.js';
@@ -37,6 +38,7 @@ function App() {
         actions={
           <>
             <SearchCommand />
+            <ThemeToggle />
             <CartButton />
           </>
         }

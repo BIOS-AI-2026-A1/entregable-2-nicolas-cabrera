@@ -13,7 +13,7 @@ function ProductList() {
     let active = true;
 
     fetchProducts()
-      .then((data) => {
+      .then(({ data }) => {
         if (!active) return;
         setProducts(data);
         setStatus('success');

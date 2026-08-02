@@ -1,3 +1,127 @@
+/* Fuente self-hosted: sin CDN, no bloquea el render ni depende de la red. */
+@import '@fontsource-variable/inter';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Un único lugar donde vive la identidad visual. Los componentes NUNCA usan
+   colores literales (bg-indigo-600); usan tokens (bg-primary), así el tema
+   claro/oscuro y cualquier cambio de marca es un solo edit acá.
+   Formato HSL sin coma para que Tailwind pueda componer opacidad:
+   hsl(var(--primary) / 0.5).
+--------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+
+    /* Acento de marca. hsl(212 92% 47%) ≈ #0A72E8.
+       Elegido por contraste: texto blanco encima da 4.58:1 → cumple WCAG AA
+       para texto normal. El #0A84FF puro da 3.65:1 y no llega, por eso queda
+       reservado a --ring y a elementos decorativos (ver --accent-vivid). */
+    --primary: 212 92% 47%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+
+    /* Azul vivo original: solo decorativo (glows, gradientes, foco). */
+    --accent-vivid: 210 100% 52%;
+
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 210 100% 52%;
+
+    /* Superficie translúcida del navbar / drawer (glassmorphism puntual). */
+    --glass: 0 0% 100%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+
+    --card: 240 6% 7%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 240 8% 6%;
+    --popover-foreground: 0 0% 98%;
+
+    /* Mismo par primary/foreground que en claro: el contraste de un par de
+       colores no depende del fondo de la página, así que sigue siendo AA. */
+    --primary: 212 92% 47%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 4% 14%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 240 4% 14%;
+    --muted-foreground: 240 5% 64.9%;
+
+    --accent: 240 4% 16%;
+    --accent-foreground: 0 0% 98%;
+
+    --accent-vivid: 210 100% 60%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 4% 16%;
+    --input: 240 4% 18%;
+    --ring: 210 100% 60%;
+
+    --glass: 240 10% 5%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  /* Foco visible y consistente en todo el sitio (accesibilidad por teclado). */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   prefers-reduced-motion
+   Framer Motion ya lo respeta vía <MotionConfig reducedMotion="user"> en
+   main.jsx. Esto es el cinturón de seguridad para animaciones/transiciones
+   puramente CSS que no pasan por Framer.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

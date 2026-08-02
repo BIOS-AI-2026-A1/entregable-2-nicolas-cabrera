@@ -4,12 +4,14 @@ import { AnimatePresence, m } from 'framer-motion';
 
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
+import SearchCommand from './components/SearchCommand.jsx';
 import Home from './pages/Home.jsx';
-import Catalog from './pages/Catalog.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { layerPage } from './lib/motion.js';
 
-// Rutas secundarias en carga diferida: no entran al bundle inicial.
+// Rutas en carga diferida: no entran al bundle inicial. El catálogo arrastra
+// select, sheet y checkbox de Radix, que la home no necesita para pintar.
+const Catalog = lazy(() => import('./pages/Catalog.jsx'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail.jsx'));
 
 // Envuelve cada ruta con el patrón `layer` para la transición de página.
@@ -26,7 +28,7 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar />
+      <Navbar actions={<SearchCommand />} />
 
       <main className="flex-1">
         <Suspense fallback={<div className="container py-20" />}>

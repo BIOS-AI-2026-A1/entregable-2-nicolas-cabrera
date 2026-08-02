@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchProductById } from '@/api/products.js';
 import { Button } from '@/components/ui/button.jsx';
+import { useCart } from '@/context/CartContext.jsx';
 import { categoryLabel, formatPrice, specLabel, specValue } from '@/lib/format.js';
 
 // Detalle de un producto (/producto/:id).
@@ -9,6 +10,8 @@ import { categoryLabel, formatPrice, specLabel, specValue } from '@/lib/format.j
 // La Fase 6 le suma galería con zoom, CTA sticky en móvil y relacionados.
 function ProductDetail() {
   const { id } = useParams();
+  const { addItem } = useCart();
+  const imageRef = useRef(null);
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState('loading'); // 'loading' | 'success' | 'error'
   const [errorMsg, setErrorMsg] = useState('');
@@ -73,6 +76,7 @@ function ProductDetail() {
       <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
         <div className="overflow-hidden rounded-lg border bg-muted/40">
           <img
+            ref={imageRef}
             src={product.image}
             alt={product.name}
             loading="lazy"
@@ -93,8 +97,13 @@ function ProductDetail() {
           <p className="mt-8 text-3xl font-semibold tracking-tight">
             {formatPrice(product.price)}
           </p>
-          <Button size="xl" className="mt-6 w-full sm:w-auto">
-            Agregar al carrito
+          <Button
+            size="xl"
+            className="mt-6 w-full sm:w-auto"
+            disabled={product.stock === 0}
+            onClick={() => addItem(product, imageRef.current)}
+          >
+            {product.stock === 0 ? 'Sin stock' : 'Agregar al carrito'}
           </Button>
 
           {specEntries.length > 0 && (

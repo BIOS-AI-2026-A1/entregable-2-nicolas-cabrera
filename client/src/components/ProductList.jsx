@@ -17,7 +17,7 @@ const GRID_CLASS = 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid
  * `params` se pasa a la API tal cual (categoría, orden, límite…). En la Fase 4
  * el panel de filtros es quien lo controla.
  */
-function ProductList({ params, skeletonCount = 8, onAddToCart }) {
+function ProductList({ params, skeletonCount = 8 }) {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading'); // 'loading' | 'success' | 'error'
   const [errorMsg, setErrorMsg] = useState('');
@@ -75,12 +75,7 @@ function ProductList({ params, skeletonCount = 8, onAddToCart }) {
       viewport={VIEWPORT}
     >
       {products.map((product, index) => (
-        <ProductCard
-          key={product.id || product._id}
-          product={product}
-          index={index}
-          onAddToCart={onAddToCart}
-        />
+        <ProductCard key={product.id || product._id} product={product} index={index} />
       ))}
     </m.div>
   );

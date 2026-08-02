@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 
 import App from './App.jsx';
+import { CartProvider } from './context/CartContext.jsx';
 import './index.css';
 
 // LazyMotion + domAnimation carga solo el subconjunto de features que usamos
@@ -18,7 +19,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">
-          <App />
+          <CartProvider>
+            <App />
+          </CartProvider>
         </MotionConfig>
       </LazyMotion>
     </BrowserRouter>

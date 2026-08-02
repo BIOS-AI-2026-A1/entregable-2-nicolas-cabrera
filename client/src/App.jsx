@@ -5,6 +5,9 @@ import { AnimatePresence, m } from 'framer-motion';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import SearchCommand from './components/SearchCommand.jsx';
+import CartButton from './components/CartButton.jsx';
+import CartDrawer from './components/CartDrawer.jsx';
+import FlyToCartLayer from './components/FlyToCartLayer.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { layerPage } from './lib/motion.js';
@@ -28,7 +31,14 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar actions={<SearchCommand />} />
+      <Navbar
+        actions={
+          <>
+            <SearchCommand />
+            <CartButton />
+          </>
+        }
+      />
 
       <main className="flex-1">
         <Suspense fallback={<div className="container py-20" />}>
@@ -73,6 +83,9 @@ function App() {
       </main>
 
       <Footer />
+
+      <CartDrawer />
+      <FlyToCartLayer />
     </div>
   );
 }

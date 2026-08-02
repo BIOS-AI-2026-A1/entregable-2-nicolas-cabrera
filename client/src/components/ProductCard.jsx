@@ -1,7 +1,9 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { m } from 'framer-motion';
 
 import { Button } from '@/components/ui/button.jsx';
+import { useCart } from '@/context/CartContext.jsx';
 import { categoryLabel, formatPrice, specLabel, specValue } from '@/lib/format.js';
 import { lift, reveal } from '@/lib/motion.js';
 import { cn } from '@/lib/utils.js';
@@ -18,9 +20,13 @@ const LOW_STOCK_THRESHOLD = 6;
  * el hover. Van en elementos distintos porque son dos sets de variantes con
  * nombres propios y no pueden convivir en el mismo nodo.
  */
-function ProductCard({ product, index = 0, onAddToCart }) {
+function ProductCard({ product, index = 0 }) {
   const { id, _id, name, brand, category, price, image, specs, stock } = product;
   const productId = id || _id;
+
+  const { addItem } = useCart();
+  // La imagen es el origen de la animación "vuela al carrito".
+  const imageRef = useRef(null);
 
   // Hasta 3 specs como chips: lo justo para comparar de un vistazo.
   const specEntries = specs ? Object.entries(specs).slice(0, 3) : [];
@@ -42,6 +48,7 @@ function ProductCard({ product, index = 0, onAddToCart }) {
         <Link to={`/producto/${productId}`} className="flex flex-1 flex-col focus-visible:outline-none">
           <div className="relative overflow-hidden bg-muted/40">
             <img
+              ref={imageRef}
               src={image}
               alt={name}
               loading="lazy"
@@ -104,7 +111,7 @@ function ProductCard({ product, index = 0, onAddToCart }) {
             type="button"
             className="w-full"
             disabled={isOutOfStock}
-            onClick={() => onAddToCart?.(product)}
+            onClick={() => addItem(product, imageRef.current)}
           >
             {isOutOfStock ? 'Sin stock' : 'Agregar al carrito'}
           </Button>
